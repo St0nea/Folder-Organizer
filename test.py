@@ -50,23 +50,34 @@ def chooseFile(files):
 
         parts = choice.split()
         multipleFiles = set()
+        valid = True
 
         for part in parts:
             if "-" in part:
                 numbers = part.split("-")
-                num = int(numbers)
-                if num.isdigit():
-                    if len(numbers) == 2:
-                        multipleFiles.update(num)
-                        print(multipleFiles)
-                        print("this is a number")
+                if len(numbers) == 2:
+                    if numbers[0].isdigit() and numbers[1].isdigit():
+                        start = int(numbers[0])
+                        end = int(numbers[1])
+                        if 1 <= start <= end <= len(files):
+                            multipleFiles.update(range(start, end + 1))
+                        else:
+                            print("Wrong input, please try again")
+                            valid = False
                     else:
-                        print("Too many numbers!")
+                        valid = False
+                else:
+                    valid = False
+                
+            else: 
+                if part.isdigit() and 1 <= int(part) <= len(files):
+                    multipleFiles.add(int(part))
+                else:
+                    valid = False
 
-
-        if parts and all(p.isdigit() and 1 <= int(p) <= len(files) for p in parts):
-            return [files[i - 1] for i in sorted(set(int(p) for p in parts))]
-        print("Invalid choice, try again")
+        return [files[i - 1] for i in multipleFiles]
+        # print(multipleFiles)
+        
 
 #FOLDER
 def scanFolders():

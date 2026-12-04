@@ -49,10 +49,35 @@ def chooseFile(files):
             sys.exit(0)
 
         parts = choice.split()
+        multipleFiles = set()
+        valid = True
 
-        if parts and all(p.isdigit() and 1 <= int(p) <= len(files) for p in parts):
-            return [files[i - 1] for i in sorted(set(int(p) for p in parts))]
-        print("Invalid choice, try again")
+        for part in parts:
+            if "-" in part:
+                numbers = part.split("-")
+                if len(numbers) == 2:
+                    if numbers[0].isdigit() and numbers[1].isdigit():
+                        start = int(numbers[0])
+                        end = int(numbers[1])
+                        if 1 <= start <= end <= len(files):
+                            multipleFiles.update(range(start, end + 1))
+                        else:
+                            print("Wrong input, please try again")
+                            valid = False
+                    else:
+                        valid = False
+                else:
+                    valid = False
+                
+            else: 
+                if part.isdigit() and 1 <= int(part) <= len(files):
+                    multipleFiles.add(int(part))
+                else:
+                    valid = False
+
+        return [files[i - 1] for i in multipleFiles]
+        # print(multipleFiles)
+        
 
 #FOLDER
 def scanFolders():
@@ -84,15 +109,20 @@ def chooseFolder(folderList):
 def moveFile(selected, target):
     skippedFiles = []
     movedFiles = []
+    caughtError = []
+    
     for f in selected:
         destination = target / f.name
         if destination.exists():
             skippedFiles.append(f.name)
             continue
-        shutil.move(str(f), str(destination))
-        movedFiles.append(f.name)
+        try:
+            shutil.move(str(f), str(destination))
+            movedFiles.append(f.name)
+        except EOFError as e:
+            caughtError.append(e)
     
-    return skippedFiles, movedFiles
+    return skippedFiles, movedFiles, caughtError
 
 #MAIN
 def main():
@@ -109,13 +139,16 @@ def main():
         folderListDisplay = displayFolders(scanFolder)
         target = chooseFolder(folderListDisplay)
 
-        skippedFiles, movedFiles = moveFile(selected, target)
+        skippedFiles, movedFiles, caughtError = moveFile(selected, target)
         
         for mFile in movedFiles:
             print(f"Moved file: {mFile}")
 
         for sFile in skippedFiles:
             print(f"Files skipped: {sFile}")
+
+        for errors in caughtError:  #NEEDS TO BE TESTED
+            print(f"ERRORS: {errors}\n")
         
         while True:
             moveMoreFiles = input("Do you want to move more files? y/n: ").strip().lower()
