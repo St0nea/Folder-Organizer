@@ -74,7 +74,6 @@ def chooseFile(files):
                     multipleFiles.add(int(part))
                 else:
                     valid = False
-        # print(multipleFiles)
         if parts and valid and multipleFiles:
             return [files[i - 1] for i in multipleFiles]
         
