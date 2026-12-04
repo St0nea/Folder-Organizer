@@ -160,6 +160,12 @@ def main():
         if moveMoreFiles == "y":
             continue
         if moveMoreFiles == "n":
+            remainingFiles = scanFiles()
+            if len(remainingFiles) >= 1:
+                print("Files still in Downloads:\n")
+                displayFiles(remainingFiles)
+            else:
+                print("Nothing left in Downloads!")
             break
 
 if __name__ == "__main__":
