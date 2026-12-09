@@ -86,42 +86,42 @@ def chooseFile(files):
 
 #FOLDER
 def scanFolderType():
-    # fileTypeList = sorted(f for f in documents.iterdir() if f.is_dir() and not Path.is_junction(f))  #can also do: f.is_junction()
-    fileTypeList = {}
+    # folderTypeList = sorted(f for f in documents.iterdir() if f.is_dir() and not Path.is_junction(f))  #can also do: f.is_junction()
+    folderTypeList = {}
     for group, typeFolder in folderType.items():   #The inner loop runs completely, start to finish, every time the outer loop goes around once.
         if not typeFolder.exists():
             continue
         subfolders = sorted(f for f in typeFolder.iterdir() if f.is_dir() and not Path.is_junction(f))
-        fileTypeList[group] = subfolders
-    return fileTypeList
+        folderTypeList[group] = subfolders
+    return folderTypeList
 
-def displayfileType(fileTypeList):
+def displayFolderType(folderTypeList):
     folNum = 1
     folderFlat = []
-    for folderRoot, folderName in fileTypeList.items():
+    for folderRoot, folderName in folderTypeList.items():
         print(f"{folNum}) {folderRoot}")
+        folderFlat.append(folderType[folderRoot])   #return the value of the key (folderRoot is the key in folderType)
         folNum += 1
         for subFol in folderName:
             print(f"    {folNum}|-> {subFol.name}")
             folderFlat.append(subFol)
             folNum += 1
+    print(len(folderFlat))
     return folderFlat
 
-    return fileTypeList
-
-def chooseFolder(folderList):
+def chooseFolder(folderFlat):
     while True:
             choice = input("Choose a folder number (q to quit): ").strip().lower()
             if choice == "q":
                 sys.exit(0)
-            if choice.isdigit() and 1 <= int(choice) <= len(folderList):
+            if choice.isdigit() and 1 <= int(choice) <= len(folderFlat):
                 wrongFolder = input("Move to this folder? y/n: ").strip().lower()
                 if wrongFolder == "n":
                     continue
                 if wrongFolder == "y":
-                    chosenFolder = folderList[int(choice) - 1] 
+                    chosenFolder = folderFlat[int(choice) - 1] 
                     print(f"File was moved into: {chosenFolder.name}.")
-                    return folderList[int(choice) - 1] 
+                    return folderFlat[int(choice) - 1] 
             print("Invalid choice, try again")
 
 def moveFile(selected, target):
@@ -163,7 +163,11 @@ def main():
         selected = chooseFile(files)
 
         scanFolder = scanFolderType()
-        folderListDisplay = displayfileType(scanFolder)
+        folderListDisplay = displayFolderType(scanFolder)
+        
+        # print(len(folderListDisplay))
+        # print(folderListDisplay)
+        
         target = chooseFolder(folderListDisplay)
 
         skippedFiles, movedFiles, caughtError = moveFile(selected, target)
