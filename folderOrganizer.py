@@ -6,8 +6,14 @@ import shutil
 downloads = Path.home() / "Downloads"
 documents = Path.home() / "Documents"
 
+folderType = {
+    "Documents": Path.home() / "Documents",
+    "Pictures": Path.home() / "Pictures",
+    "Videos": Path.home() / "Videos",
+    "Music": Path.home() / "Music"
+}
 
-folders = {
+fileType = {
     ".pdf": "PDFs",
     ".jpg": "Images",
     ".png": "Images",
@@ -24,8 +30,8 @@ filesToOrganize = []
 def scanFiles():
     groups = defaultdict(list)
     for file in downloads.iterdir():
-        if file.is_file() and file.suffix.lower() in folders:
-            groups[folders[file.suffix.lower()]].append(file)
+        if file.is_file() and file.suffix.lower() in fileType:
+            groups[fileType[file.suffix.lower()]].append(file)
     
     return groups
 
@@ -74,36 +80,48 @@ def chooseFile(files):
                     multipleFiles.add(int(part))
                 else:
                     valid = False
-
         if parts and valid and multipleFiles:
             return [files[i - 1] for i in multipleFiles]
         
 
 #FOLDER
-def scanFolders():
-    foldersList = sorted(f for f in documents.iterdir() if f.is_dir())
+def scanFolderType():
+    
+    folderTypeList = {}
+    for group, typeFolder in folderType.items():
+        if not typeFolder.exists():
+            continue
+        subfolders = sorted(f for f in typeFolder.iterdir() if f.is_dir() and not Path.is_junction(f))
+        folderTypeList[group] = subfolders
+    return folderTypeList
 
-    return foldersList
+def displayFolderType(folderTypeList):
+    folNum = 1
+    folderFlat = []
+    for folderRoot, folderName in folderTypeList.items():
+        print(f"{folNum}) {folderRoot}")
+        folderFlat.append(folderType[folderRoot])   #return the value of the key (folderRoot is the key in folderType)
+        folNum += 1
+        for subFol in folderName:
+            print(f"    {folNum}|-> {subFol.name}")
+            folderFlat.append(subFol)
+            folNum += 1
+    print(len(folderFlat))
+    return folderFlat
 
-def displayFolders(foldersList):
-    print("Folders in Documents:")
-    for num, folder in enumerate(foldersList, start=1):
-        print(f"    {num}) {folder.name}")
-    return foldersList
-
-def chooseFolder(folderList):
+def chooseFolder(folderFlat):
     while True:
             choice = input("Choose a folder number (q to quit): ").strip().lower()
             if choice == "q":
                 sys.exit(0)
-            if choice.isdigit() and 1 <= int(choice) <= len(folderList):
+            if choice.isdigit() and 1 <= int(choice) <= len(folderFlat):
                 wrongFolder = input("Move to this folder? y/n: ").strip().lower()
                 if wrongFolder == "n":
                     continue
                 if wrongFolder == "y":
-                    chosenFolder = folderList[int(choice) - 1] 
+                    chosenFolder = folderFlat[int(choice) - 1] 
                     print(f"File was moved into: {chosenFolder.name}.")
-                    return folderList[int(choice) - 1] 
+                    return folderFlat[int(choice) - 1] 
             print("Invalid choice, try again")
 
 def moveFile(selected, target):
@@ -124,6 +142,15 @@ def moveFile(selected, target):
     
     return skippedFiles, movedFiles, caughtError
 
+def createDir():
+    ifCreate = input("Do you want to create a new directory? y/n: ").strip().lower()
+    create = input("Name of the directory: ").strip()
+    createAns = ("y", "n")
+    if ifCreate not in createAns:
+        print("Invalid answer, try again")
+    else:
+        sys.exit(0)
+
 #MAIN
 def main():
     while True: 
@@ -135,8 +162,9 @@ def main():
 
         selected = chooseFile(files)
 
-        scanFolder = scanFolders()
-        folderListDisplay = displayFolders(scanFolder)
+        scanFolder = scanFolderType()
+        folderListDisplay = displayFolderType(scanFolder)
+        
         target = chooseFolder(folderListDisplay)
 
         skippedFiles, movedFiles, caughtError = moveFile(selected, target)
