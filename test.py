@@ -106,7 +106,6 @@ def displayFolderType(folderTypeList):
             print(f"    {folNum}|-> {subFol.name}")
             folderFlat.append(subFol)
             folNum += 1
-    print(len(folderFlat))
     return folderFlat
 
 def chooseFolder(folderFlat):
@@ -115,14 +114,35 @@ def chooseFolder(folderFlat):
             if choice == "q":
                 sys.exit(0)
             if choice.isdigit() and 1 <= int(choice) <= len(folderFlat):
-                wrongFolder = input("Move to this folder? y/n: ").strip().lower()
-                if wrongFolder == "n":
+                chosenFolder = input("Move to this folder? y/n: ").strip().lower()
+                if chosenFolder == "n":
                     continue
-                if wrongFolder == "y":
+                if chosenFolder == "y":
                     chosenFolder = folderFlat[int(choice) - 1] 
                     print(f"File was moved into: {chosenFolder.name}.")
                     return folderFlat[int(choice) - 1] 
             print("Invalid choice, try again")
+
+def createDir(folderFlat):
+    ifCreate = input("Do you want to create a new directory? y/n: ").strip().lower()
+    deniedChars = ('"', '/', '\\', ':', '*', '?', '<', '>', '|')
+    createAns = ("y", "n")
+    if ifCreate not in createAns:
+        print("Invalid answer, try again")
+    else:
+        if ifCreate == "y":    
+            createPath = input("Where do you want to create the directory? (Enter the folder number): ").strip().lower()
+            if createPath.isdigit() and 1 <= int(createPath) <= len(folderFlat):
+                createdDir = input("Name of the directory: ").strip()
+                for char in deniedChars:    
+                    if char in createdDir:
+                        print(f"Invalid character '{char}' in directory name. Please try again.")
+
+                chosenFolder = folderFlat[int(createPath) - 1]
+                dirPath = chosenFolder / createdDir
+                dirPath.mkdir(mode=0o777, parents=False, exist_ok=False)
+                print(f"Created directory: {dirPath}")
+    return dirPath
 
 def moveFile(selected, target):
     skippedFiles = []
@@ -142,15 +162,6 @@ def moveFile(selected, target):
     
     return skippedFiles, movedFiles, caughtError
 
-def createDir():
-    ifCreate = input("Do you want to create a new directory? y/n: ").strip().lower()
-    create = input("Name of the directory: ").strip()
-    createAns = ("y", "n")
-    if ifCreate not in createAns:
-        print("Invalid answer, try again")
-    else:
-        sys.exit(0)
-
 #MAIN
 def main():
     while True: 
@@ -167,7 +178,10 @@ def main():
         
         # print(len(folderListDisplay))
         # print(folderListDisplay)
-        
+
+        createdDir = createDir(folderListDisplay)
+        print(createdDir)
+
         target = chooseFolder(folderListDisplay)
 
         skippedFiles, movedFiles, caughtError = moveFile(selected, target)
