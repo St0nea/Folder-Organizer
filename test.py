@@ -124,34 +124,38 @@ def chooseFolder(folderFlat):
             print("Invalid choice, try again")
 
 def createDir(folderFlat):
-    ifCreate = input("Do you want to create a new directory? y/n: ").strip().lower()
-    deniedChars = ('"', '/', '\\', ':', '*', '?', '<', '>', '|')
     createAns = ("y", "n")
-    if ifCreate not in createAns:
-        print("Invalid answer, try again")
-    else:
-        if ifCreate == "y":    
-            createPath = input("Where do you want to create the directory? (Enter the folder number): ").strip().lower()
-            if createPath.isdigit() and 1 <= int(createPath) <= len(folderFlat):
-                createdDir = input("Name of the directory: ").strip()
-                if not createdDir:
-                    print("Directory name cannot be empty. Please try again.")
+    deniedChars = ('"', '/', '\\', ':', '*', '?', '<', '>', '|')
+    while True:
+        ifCreate = input("Do you want to create a new directory? y/n: ").strip().lower()
+        if ifCreate not in createAns:
+            print("Invalid answer, try again")
+            continue
+        if ifCreate == "y": 
+            while True:
+                createPath = input("Where do you want to create the directory? (Enter the folder number) (Enter): ").strip().lower()
+                if not createPath:
+                    print("Creation cancelled.")
                     return None
-                for char in deniedChars:    
-                    if char in createdDir:
-                        print(f"Invalid character '{char}' in directory name. Please try again.")
-                        return None
-                chosenFolder = folderFlat[int(createPath) - 1]
-                dirPath = chosenFolder / createdDir
-                if dirPath.exists():
-                    print(f"Directory '{dirPath}' already exists. Please try again.")
-                    return None
-                dirPath.mkdir(mode=0o777, parents=False, exist_ok=False)
-                print(f"Created directory: {dirPath}")
-                return dirPath
-            else:
-                print("Invalid folder number. Please try again.")
-                return None
+                if createPath.isdigit() and 1 <= int(createPath) <= len(folderFlat):
+                    chosenFolder = folderFlat[int(createPath) - 1]
+                    while True:
+                        createdDir = input("Name of the directory (Press Enter to cancel): ").strip().rstrip(".")
+                        if not createdDir:
+                            print("Creation cancelled.")
+                            return None
+                        if any(char in createdDir for char in deniedChars):
+                            print(f"Directory name cannot contain the following characters: {' '.join(deniedChars)}. Please try again.")
+                            continue
+                        dirPath = chosenFolder / createdDir
+                        if dirPath.exists():
+                            print(f"Directory '{dirPath}' already exists. Please try again.")
+                            continue
+                        dirPath.mkdir()
+                        print(f"Created directory: {dirPath}")
+                        return dirPath
+                else:
+                    print("Invalid folder number. Please try again.")  
         if ifCreate == "n":
             return None
 
