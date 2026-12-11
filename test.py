@@ -134,15 +134,26 @@ def createDir(folderFlat):
             createPath = input("Where do you want to create the directory? (Enter the folder number): ").strip().lower()
             if createPath.isdigit() and 1 <= int(createPath) <= len(folderFlat):
                 createdDir = input("Name of the directory: ").strip()
+                if not createdDir:
+                    print("Directory name cannot be empty. Please try again.")
+                    return None
                 for char in deniedChars:    
                     if char in createdDir:
                         print(f"Invalid character '{char}' in directory name. Please try again.")
-
+                        return None
                 chosenFolder = folderFlat[int(createPath) - 1]
                 dirPath = chosenFolder / createdDir
+                if dirPath.exists():
+                    print(f"Directory '{dirPath}' already exists. Please try again.")
+                    return None
                 dirPath.mkdir(mode=0o777, parents=False, exist_ok=False)
                 print(f"Created directory: {dirPath}")
-    return dirPath
+                return dirPath
+            else:
+                print("Invalid folder number. Please try again.")
+                return None
+        if ifCreate == "n":
+            return None
 
 def moveFile(selected, target):
     skippedFiles = []
@@ -182,7 +193,11 @@ def main():
         createdDir = createDir(folderListDisplay)
         print(createdDir)
 
-        target = chooseFolder(folderListDisplay)
+        if createdDir is None:
+            target = chooseFolder(folderListDisplay)
+        else:
+            target = createdDir
+            # print(f"File was moved into: {target.name}.")
 
         skippedFiles, movedFiles, caughtError = moveFile(selected, target)
         
