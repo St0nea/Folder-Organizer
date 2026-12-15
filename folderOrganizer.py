@@ -3,8 +3,7 @@ import sys
 from collections import defaultdict
 import shutil
 
-downloads = Path.home() / "Downloads"
-documents = Path.home() / "Documents"
+DOWNLOADS = Path.home() / "Downloads"
 
 folderType = {
     "Documents": Path.home() / "Documents",
@@ -66,10 +65,13 @@ fileType = {
 
 filesToOrganize = []
 
+CREATE_ANS = ("y", "n")
+DENIED_CHARS = ('"', '/', '\\', ':', '*', '?', '<', '>', '|')
+
 #FILE
 def scanFiles():
     groups = defaultdict(list)
-    for file in downloads.iterdir():
+    for file in DOWNLOADS.iterdir():
         if file.is_file() and file.suffix.lower() in fileType:
             groups[fileType[file.suffix.lower()]].append(file)
     
@@ -93,7 +95,6 @@ def chooseFile(files):
         choice = input("Choose a file number OR type 'all' to select all (q to quit): ").strip().lower()
         if choice == "q":
             sys.exit(0)
-
         if choice == "all":
             return files
 
@@ -168,11 +169,9 @@ def chooseFolder(folderFlat):
             print("Invalid choice, try again")
 
 def createDir(folderFlat):
-    createAns = ("y", "n")
-    deniedChars = ('"', '/', '\\', ':', '*', '?', '<', '>', '|')
     while True:
         ifCreate = input("Do you want to create a new directory? y/n: ").strip().lower()
-        if ifCreate not in createAns:
+        if ifCreate not in CREATE_ANS:
             print("Invalid answer, try again")
             continue
         if ifCreate == "y": 
@@ -188,8 +187,8 @@ def createDir(folderFlat):
                         if not createdDir:
                             print("Creation cancelled.")
                             return None
-                        if any(char in createdDir for char in deniedChars):
-                            print(f"Directory name cannot contain the following characters: {' '.join(deniedChars)}. Please try again.")
+                        if any(char in createdDir for char in DENIED_CHARS):
+                            print(f"Directory name cannot contain the following characters: {' '.join(DENIED_CHARS)}. Please try again.")
                             continue
                         dirPath = chosenFolder / createdDir
                         if dirPath.exists():
