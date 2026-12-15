@@ -27,13 +27,13 @@ fileType = {
     ".doc": "Docs",
     ".odt": "Docs",
     ".rtf": "Docs",
-    ".odp": "Docs",
-    ".ppt": "PPTX",
-    ".pptx": "PPTX",
+    ".odp": "Presentations",
+    ".ppt": "Presentations",
+    ".pptx": "Presentations",
     ".xlsx": "Excel",
     ".xls": "Excel",
     ".csv": "Excel",
-    ".odv": "Excel",
+    ".ods": "Excel",
     ".zip": "Archives",
     ".rar": "Archives",
     ".7z": "Archives",
@@ -50,16 +50,16 @@ fileType = {
     ".mov": "Videos",
     ".wmv": "Videos",
     ".webm": "Videos",
-    ".py": "Python",
-    ".js": "JavaScript",
-    ".html": "HTML",
-    ".css": "CSS",
-    ".json": "JSON",
-    ".xml": "XML",
-    ".exe": "Executables",
-    ".bat": "Executables",
-    ".msi": "Executables",
-    ".apk": "Executables",
+    ".py": "Code",
+    ".js": "Code",
+    ".html": "Code",
+    ".css": "Code",
+    ".json": "Code",
+    ".xml": "Code",
+    ".exe": "Installers",
+    ".bat": "Installers",
+    ".msi": "Installers",
+    ".apk": "Installers",
     ".epub": "eBooks",
     ".txt" : "Notepad"
 }
@@ -90,9 +90,12 @@ def displayFiles(groups):
 
 def chooseFile(files):
     while True:
-        choice = input("Choose a file number (q to quit): ").strip().lower()
+        choice = input("Choose a file number OR type 'all' to select all (q to quit): ").strip().lower()
         if choice == "q":
             sys.exit(0)
+
+        if choice == "all":
+            return files
 
         parts = choice.split()
         multipleFiles = set()

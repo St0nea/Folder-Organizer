@@ -18,9 +18,49 @@ fileType = {
     ".jpg": "Images",
     ".png": "Images",
     ".jpeg": "Images",
+    ".gif": "Images",
+    ".webp": "Images",
+    ".bmp": "Images",
+    ".svg": "Images",
+    ".heic": "Images",
     ".docx": "Docs",
     ".doc": "Docs",
-    ".pptx": "PPTX",
+    ".odt": "Docs",
+    ".rtf": "Docs",
+    ".odp": "Presentations",
+    ".ppt": "Presentations",
+    ".pptx": "Presentations",
+    ".xlsx": "Excel",
+    ".xls": "Excel",
+    ".csv": "Excel",
+    ".ods": "Excel",
+    ".zip": "Archives",
+    ".rar": "Archives",
+    ".7z": "Archives",
+    ".tar": "Archives",
+    ".gz": "Archives",
+    ".mp3": "Audio",
+    ".wav": "Audio",
+    ".flac": "Audio",
+    ".m4a": "Audio",
+    ".ogg": "Audio",
+    ".mp4": "Videos",
+    ".mkv": "Videos",
+    ".avi": "Videos",
+    ".mov": "Videos",
+    ".wmv": "Videos",
+    ".webm": "Videos",
+    ".py": "Code",
+    ".js": "Code",
+    ".html": "Code",
+    ".css": "Code",
+    ".json": "Code",
+    ".xml": "Code",
+    ".exe": "Installers",
+    ".bat": "Installers",
+    ".msi": "Installers",
+    ".apk": "Installers",
+    ".epub": "eBooks",
     ".txt" : "Notepad"
 }
 
@@ -50,9 +90,12 @@ def displayFiles(groups):
 
 def chooseFile(files):
     while True:
-        choice = input("Choose a file number (q to quit): ").strip().lower()
+        choice = input("Choose a file number OR type 'all' to select all (q to quit): ").strip().lower()
         if choice == "q":
             sys.exit(0)
+
+        if choice == "all":
+            return files
 
         parts = choice.split()
         multipleFiles = set()
