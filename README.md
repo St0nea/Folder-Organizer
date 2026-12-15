@@ -1,21 +1,105 @@
-# Folder-Organizer
-1. Display files that need to be organized	DONE
-	-> Add different categories (PPTX, DOCS, Images(JPG, PNG, JPEG))	DONE
-2. Function for choosing a file to organize	DONE
-	-> add a possibility to choose multiple	DONE
-3. Function to which folder we want to place selected files	DONE
-	-> if there are subfolders add an option to save into those aswell
-4. Need to add a function if the wrong folder is selected an option to go back to pick the right one DONE
-5. Function to move more files or exit the program DONE
+# Folder Organizer
 
-## TO ADD:
-- Catch failed moves.
-	- a loop with a counter and a short pause, using time.sleep. Leave it until the basic version works.
-- Number ranges
-- Create a new folder from the folder prompt
-- A “back” option
-- A summary at the end
-- Auto-sort
-- An undo
-- Run it with a double click
-- A window instead of a terminal 
+A small command-line tool that tidies up your **Downloads** folder. It lists the files in Downloads grouped by type, lets you pick which ones to move, and moves them into a folder you choose in **Documents**, **Pictures**, **Videos** or **Music**. You can also create a new folder on the spot.
+
+Built in Python as a learning project.
+
+## Features
+
+- **Grouped file list:** files in Downloads are shown under headings by type (images, documents, spreadsheets, archives, audio, video, installers and more), with one running number across all groups.
+- **Flexible selection:** pick single files, several at once, ranges, or everything.
+- **Destination browser:** shows Documents, Pictures, Videos and Music together with their subfolders. Windows' old "My Music / My Pictures / My Videos" shortcuts are hidden.
+- **Create a folder while you sort:** make a new folder inside any listed folder and move the files straight into it.
+- **Safe moves:**
+  - files that already exist in the destination are skipped, never overwritten
+  - files that can't be moved (for example, open in another program) are reported instead of crashing the program
+  - every folder choice is confirmed before anything moves
+- **Summary after each round:** how many files were moved, skipped and failed.
+- **Leftover overview:** when you quit, it shows which files are still in Downloads.
+
+## Requirements
+
+- Windows
+- Python 3.12 or newer (the script uses `Path.is_junction()`)
+- No extra packages, only the standard library
+
+## How to run
+
+Open a terminal in the project folder and run:
+
+```
+python folderOrganizer.py
+```
+
+If `python` isn't recognized, try `py folderOrganizer.py`.
+
+## How to use it
+
+### 1. Choose files
+
+The script shows the files in Downloads, grouped by type. At the prompt you can type:
+
+| Input | What it does |
+|---|---|
+| `3` | selects file 3 |
+| `1 4 7` | selects several files (separate with spaces) |
+| `2-5` | selects a range, files 2 to 5 |
+| `1 3-5 8` | mix of single numbers and ranges |
+| `all` | selects every listed file |
+| `q` | quits the program |
+
+Invalid input (letters, numbers outside the list, reversed ranges like `5-2`) is rejected and you're asked again.
+
+### 2. Create a new folder (optional)
+
+You're asked whether you want to create a new folder.
+
+- Answer `y`, choose the parent folder by its number, then type a name.
+- Names that are empty, already exist, or contain characters Windows doesn't allow (`" / \ : * ? < > |`) are rejected.
+- Press **Enter** at the folder-number or name prompt to cancel.
+- Answer `n` to pick an existing folder instead.
+
+### 3. Choose a destination
+
+The destination list looks like this:
+
+```
+1) Documents
+    2|-> Projects
+    3|-> School
+4) Pictures
+    5|-> Screenshots
+```
+
+Type a number to choose a folder, then confirm with `y`. You can also type:
+
+| Input | What it does |
+|---|---|
+| `b` | goes back to the file selection |
+| `q` | quits the program |
+
+Answering `n` at the confirmation lets you pick a different folder.
+
+### 4. Move more files or quit
+
+After the move you get a summary, then you're asked whether to move more files. Answer `n` to quit. The script then shows which files are still in Downloads.
+
+## Customizing
+
+The settings are at the top of the script:
+
+- **`FILE_TYPE`** maps file extensions to group names. To recognize a new type, add an entry such as `".iso": "Archives"`. Extensions must be lowercase and include the dot. Files with extensions that aren't listed are ignored.
+- **`FOLDER_TYPE`** lists the root folders shown as destinations. Add an entry to include another folder, for example your Desktop.
+
+## Roadmap
+
+Ideas planned for future versions:
+
+- y/n helper function and docstrings
+- file sizes or dates in the list, and sort options
+- select a whole group at once (e.g. all PDFs)
+- rename duplicates instead of skipping them
+- dry run mode, a log of all moves, and undo
+- a JSON settings file and auto-sort rules per file type
+- a double-click launcher, background "watch" mode, and an `.exe` build
+- a graphical window (tkinter)
