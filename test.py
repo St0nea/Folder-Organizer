@@ -218,6 +218,14 @@ def main():
 
         for errors in caughtError:  #NEEDS TO BE TESTED
             print(f"ERRORS: {errors}\n")
+
+        print("------------------------")
+        print(f"Total files moved: {len(movedFiles)}")
+        print("------------------------")
+        print(f"Total files skipped: {len(skippedFiles)}")
+        print("------------------------")
+        print(f"Total errors: {len(caughtError)}")
+        print("------------------------")
         
         while True:
             moveMoreFiles = input("Do you want to move more files? y/n: ").strip().lower()

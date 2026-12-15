@@ -109,9 +109,11 @@ def displayFolderType(folderTypeList):
 
 def chooseFolder(folderFlat):
     while True:
-            choice = input("Choose a folder number (q to quit): ").strip().lower()
+            choice = input("Choose a folder number (b to go back OR q to quit): ").strip().lower()
             if choice == "q":
                 sys.exit(0)
+            if choice == "b":
+                return None
             if choice.isdigit() and 1 <= int(choice) <= len(folderFlat):
                 chosenFolder = input("Move to this folder? y/n: ").strip().lower()
                 if chosenFolder == "n":
@@ -171,7 +173,7 @@ def moveFile(selected, target):
         try:
             shutil.move(str(f), str(destination))
             movedFiles.append(f.name)
-        except EOFError as e:
+        except OSError as e:
             caughtError.append(e)
     
     return skippedFiles, movedFiles, caughtError
@@ -198,6 +200,9 @@ def main():
         else:
             target = createdDir
 
+        if target is None:
+            continue
+
         skippedFiles, movedFiles, caughtError = moveFile(selected, target)
         
         for mFile in movedFiles:
@@ -208,6 +213,14 @@ def main():
 
         for errors in caughtError:
             print(f"ERRORS: {errors}\n")
+
+        print("------------------------")
+        print(f"Total files moved: {len(movedFiles)}")
+        print("------------------------")
+        print(f"Total files skipped: {len(skippedFiles)}")
+        print("------------------------")
+        print(f"Total errors: {len(caughtError)}")
+        print("------------------------")
         
         while True:
             moveMoreFiles = input("Do you want to move more files? y/n: ").strip().lower()
