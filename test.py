@@ -69,6 +69,16 @@ filesToOrganize = []
 CREATE_ANS = ("y", "n")
 DENIED_CHARS = ('"', '/', '\\', ':', '*', '?', '<', '>', '|')
 
+def askYesNo(question):
+    while True:
+        answer = input(f"{question} (y/n): ").strip().lower()
+        if answer not in CREATE_ANS:
+            print("Invalid answer, please try again")
+        if answer == "y":
+            return True
+        if answer == "n":
+            return False
+
 #FILE
 def scanFiles():
     groups = defaultdict(list)
@@ -172,14 +182,9 @@ def chooseFolder(folderFlat):
             print("Invalid choice, try again")
 
 def createDir(folderFlat):
-    while True:
-        ifCreate = input("Do you want to create a new directory? y/n: ").strip().lower()
-        if ifCreate not in CREATE_ANS:
-            print("Invalid answer, try again")
-            continue
-        if ifCreate == "y": 
+        if askYesNo("Do you want to create a new directory?"):
             while True:
-                createPath = input("Where do you want to create the directory? (Enter the folder number) (Enter): ").strip().lower()
+                createPath = input("Where do you want to create the directory? (Enter the folder number) (Enter to cancel): ").strip().lower()
                 if not createPath:
                     print("Creation cancelled.")
                     return None
@@ -202,8 +207,6 @@ def createDir(folderFlat):
                         return dirPath
                 else:
                     print("Invalid folder number. Please try again.")  
-        if ifCreate == "n":
-            return None
 
 def moveFile(selected, target):
     skippedFiles = []
@@ -271,16 +274,24 @@ def main():
         print(f"Total errors: {len(caughtError)}")
         print("------------------------")
         
-        while True:
-            moveMoreFiles = input("Do you want to move more files? y/n: ").strip().lower()
-            moveMoreAns = ("y", "n")
-            if moveMoreFiles not in moveMoreAns:
-                print("Invalid answer, try again")
-            else:
-                break
-        if moveMoreFiles == "y":
-            continue
-        if moveMoreFiles == "n":
+        # while True:
+        #     moveMoreFiles = input("Do you want to move more files? y/n: ").strip().lower()
+        #     moveMoreAns = ("y", "n")
+        #     if moveMoreFiles not in moveMoreAns:
+        #         print("Invalid answer, try again")
+        #     else:
+        #         break
+        # if moveMoreFiles == "y":
+        #     continue
+        # if moveMoreFiles == "n":
+        #     remainingFiles = scanFiles()
+        #     if len(remainingFiles) >= 1:
+        #         print("Files still in Downloads:\n")
+        #         displayFiles(remainingFiles)
+        #     else:
+        #         print("Nothing left in Downloads!")
+        #     break
+        if not askYesNo("Do you want to move more files?"):
             remainingFiles = scanFiles()
             if len(remainingFiles) >= 1:
                 print("Files still in Downloads:\n")
@@ -288,6 +299,7 @@ def main():
             else:
                 print("Nothing left in Downloads!")
             break
+        
 
 if __name__ == "__main__":
     main()

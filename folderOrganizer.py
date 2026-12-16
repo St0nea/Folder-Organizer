@@ -68,6 +68,16 @@ filesToOrganize = []
 CREATE_ANS = ("y", "n")
 DENIED_CHARS = ('"', '/', '\\', ':', '*', '?', '<', '>', '|')
 
+def askYesNo(question):
+    while True:
+        question = input(f"{question} (y/n): ").strip().lower()
+        if question not in CREATE_ANS:
+            print("Invalid answer, please try again")
+        if question == "y":
+            return True
+        if question == "n":
+            return False
+
 #FILE
 def scanFiles():
     groups = defaultdict(list)
