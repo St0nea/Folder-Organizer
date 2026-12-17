@@ -4,6 +4,7 @@ from collections import defaultdict
 import shutil
 
 DOWNLOADS = Path.home() / "Downloads"
+documents = Path.home() / "Documents"
 
 folderType = {
     "Documents": Path.home() / "Documents",
@@ -69,17 +70,19 @@ CREATE_ANS = ("y", "n")
 DENIED_CHARS = ('"', '/', '\\', ':', '*', '?', '<', '>', '|')
 
 def askYesNo(question):
+    """Ask a yes/no question and return the answer."""
     while True:
-        question = input(f"{question} (y/n): ").strip().lower()
-        if question not in CREATE_ANS:
+        answer = input(f"{question} (y/n): ").strip().lower()
+        if answer not in CREATE_ANS:
             print("Invalid answer, please try again")
-        if question == "y":
+        if answer == "y":
             return True
-        if question == "n":
+        if answer == "n": 
             return False
 
 #FILE
 def scanFiles():
+    """Scan the Downloads folder and group files by their type."""
     groups = defaultdict(list)
     for file in DOWNLOADS.iterdir():
         if file.is_file() and file.suffix.lower() in fileType:
@@ -88,6 +91,7 @@ def scanFiles():
     return groups
 
 def displayFiles(groups):
+    """Display the grouped files in a numbered list format."""
     flat = []
     num = 1
 
@@ -101,10 +105,12 @@ def displayFiles(groups):
     return flat
 
 def chooseFile(files):
+    """Prompt the user to choose a file from the displayed list."""
     while True:
         choice = input("Choose a file number OR type 'all' to select all (q to quit): ").strip().lower()
         if choice == "q":
             sys.exit(0)
+
         if choice == "all":
             return files
 
@@ -140,6 +146,7 @@ def chooseFile(files):
 
 #FOLDER
 def scanFolderType():
+    """Scan the predefined folder types and return a dictionary of folder types and their subfolders."""
     folderTypeList = {}
     for group, typeFolder in folderType.items():
         if not typeFolder.exists():
@@ -149,6 +156,7 @@ def scanFolderType():
     return folderTypeList
 
 def displayFolderType(folderTypeList):
+    """Display the folder types and their subfolders in a numbered list format."""
     folNum = 1
     folderFlat = []
     for folderRoot, folderName in folderTypeList.items():
@@ -162,31 +170,25 @@ def displayFolderType(folderTypeList):
     return folderFlat
 
 def chooseFolder(folderFlat):
+    """Prompt the user to choose a folder from the displayed list."""
     while True:
             choice = input("Choose a folder number (b to go back OR q to quit): ").strip().lower()
             if choice == "q":
                 sys.exit(0)
             if choice == "b":
                 return None
-            if choice.isdigit() and 1 <= int(choice) <= len(folderFlat):
-                chosenFolder = input("Move to this folder? y/n: ").strip().lower()
-                if chosenFolder == "n":
-                    continue
-                if chosenFolder == "y":
-                    chosenFolder = folderFlat[int(choice) - 1] 
-                    print(f"File was moved into: {chosenFolder.name}.")
-                    return folderFlat[int(choice) - 1] 
+            if choice.isdigit() and 1 <= int(choice) <= len(folderFlat): 
+                chosenFolder = folderFlat[int(choice) - 1]
+                if askYesNo(f"Move to this folder: {chosenFolder.name}? ({chosenFolder.parent.name})"): 
+                    return chosenFolder
+                continue
             print("Invalid choice, try again")
 
 def createDir(folderFlat):
-    while True:
-        ifCreate = input("Do you want to create a new directory? y/n: ").strip().lower()
-        if ifCreate not in CREATE_ANS:
-            print("Invalid answer, try again")
-            continue
-        if ifCreate == "y": 
+        """Prompt the user to create a new directory in one of the displayed folders."""
+        if askYesNo("Do you want to create a new directory?"):
             while True:
-                createPath = input("Where do you want to create the directory? (Enter the folder number) (Enter): ").strip().lower()
+                createPath = input("Where do you want to create the directory? (Enter the folder number) (Enter to cancel): ").strip().lower()
                 if not createPath:
                     print("Creation cancelled.")
                     return None
@@ -209,10 +211,9 @@ def createDir(folderFlat):
                         return dirPath
                 else:
                     print("Invalid folder number. Please try again.")  
-        if ifCreate == "n":
-            return None
 
 def moveFile(selected, target):
+    """Move the selected files to the target folder, handling any errors or skipped files."""
     skippedFiles = []
     movedFiles = []
     caughtError = []
@@ -232,6 +233,7 @@ def moveFile(selected, target):
 
 #MAIN
 def main():
+    """Main function to orchestrate the file organization process."""
     while True: 
         scanFile = scanFiles()
         files = displayFiles(scanFile)
@@ -263,7 +265,7 @@ def main():
         for sFile in skippedFiles:
             print(f"Files skipped: {sFile}")
 
-        for errors in caughtError:
+        for errors in caughtError:  
             print(f"ERRORS: {errors}\n")
 
         print("------------------------")
@@ -273,17 +275,8 @@ def main():
         print("------------------------")
         print(f"Total errors: {len(caughtError)}")
         print("------------------------")
-        
-        while True:
-            moveMoreFiles = input("Do you want to move more files? y/n: ").strip().lower()
-            moveMoreAns = ("y", "n")
-            if moveMoreFiles not in moveMoreAns:
-                print("Invalid answer, try again")
-            else:
-                break
-        if moveMoreFiles == "y":
-            continue
-        if moveMoreFiles == "n":
+
+        if not askYesNo("Do you want to move more files?"):
             remainingFiles = scanFiles()
             if len(remainingFiles) >= 1:
                 print("Files still in Downloads:\n")
@@ -291,6 +284,7 @@ def main():
             else:
                 print("Nothing left in Downloads!")
             break
+        
 
 if __name__ == "__main__":
     main()

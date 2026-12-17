@@ -70,17 +70,19 @@ CREATE_ANS = ("y", "n")
 DENIED_CHARS = ('"', '/', '\\', ':', '*', '?', '<', '>', '|')
 
 def askYesNo(question):
+    """Ask a yes/no question and return the answer."""
     while True:
         answer = input(f"{question} (y/n): ").strip().lower()
         if answer not in CREATE_ANS:
             print("Invalid answer, please try again")
         if answer == "y":
             return True
-        if answer == "n":
+        if answer == "n": 
             return False
 
 #FILE
 def scanFiles():
+    """Scan the Downloads folder and group files by their type."""
     groups = defaultdict(list)
     for file in DOWNLOADS.iterdir():
         if file.is_file() and file.suffix.lower() in fileType:
@@ -89,6 +91,7 @@ def scanFiles():
     return groups
 
 def displayFiles(groups):
+    """Display the grouped files in a numbered list format."""
     flat = []
     num = 1
 
@@ -102,6 +105,7 @@ def displayFiles(groups):
     return flat
 
 def chooseFile(files):
+    """Prompt the user to choose a file from the displayed list."""
     while True:
         choice = input("Choose a file number OR type 'all' to select all (q to quit): ").strip().lower()
         if choice == "q":
@@ -142,6 +146,7 @@ def chooseFile(files):
 
 #FOLDER
 def scanFolderType():
+    """Scan the predefined folder types and return a dictionary of folder types and their subfolders."""
     # folderTypeList = sorted(f for f in documents.iterdir() if f.is_dir() and not Path.is_junction(f))  #can also do: f.is_junction()
     folderTypeList = {}
     for group, typeFolder in folderType.items():   #The inner loop runs completely, start to finish, every time the outer loop goes around once.
@@ -152,6 +157,7 @@ def scanFolderType():
     return folderTypeList
 
 def displayFolderType(folderTypeList):
+    """Display the folder types and their subfolders in a numbered list format."""
     folNum = 1
     folderFlat = []
     for folderRoot, folderName in folderTypeList.items():
@@ -165,23 +171,29 @@ def displayFolderType(folderTypeList):
     return folderFlat
 
 def chooseFolder(folderFlat):
+    """Prompt the user to choose a folder from the displayed list."""
     while True:
             choice = input("Choose a folder number (b to go back OR q to quit): ").strip().lower()
             if choice == "q":
                 sys.exit(0)
             if choice == "b":
                 return None
-            if choice.isdigit() and 1 <= int(choice) <= len(folderFlat):
-                chosenFolder = input("Move to this folder? y/n: ").strip().lower()
-                if chosenFolder == "n":
-                    continue
-                if chosenFolder == "y":
-                    chosenFolder = folderFlat[int(choice) - 1] 
-                    print(f"File was moved into: {chosenFolder.name}.")
-                    return folderFlat[int(choice) - 1] 
+            if choice.isdigit() and 1 <= int(choice) <= len(folderFlat): 
+                chosenFolder = folderFlat[int(choice) - 1]
+                if askYesNo(f"Move to this folder: {chosenFolder.name}? ({chosenFolder.parent.name})"): 
+                    return chosenFolder
+                continue
+                # chosenFolder = input("Move to this folder? y/n: ").strip().lower()
+                # if chosenFolder == "n":
+                #     continue
+                # if chosenFolder == "y":
+                #     chosenFolder = folderFlat[int(choice) - 1] 
+                #     print(f"File was moved into: {chosenFolder.name}.")
+                #     return folderFlat[int(choice) - 1] 
             print("Invalid choice, try again")
 
 def createDir(folderFlat):
+        """Prompt the user to create a new directory in one of the displayed folders."""
         if askYesNo("Do you want to create a new directory?"):
             while True:
                 createPath = input("Where do you want to create the directory? (Enter the folder number) (Enter to cancel): ").strip().lower()
@@ -209,6 +221,7 @@ def createDir(folderFlat):
                     print("Invalid folder number. Please try again.")  
 
 def moveFile(selected, target):
+    """Move the selected files to the target folder, handling any errors or skipped files."""
     skippedFiles = []
     movedFiles = []
     caughtError = []
@@ -228,6 +241,7 @@ def moveFile(selected, target):
 
 #MAIN
 def main():
+    """Main function to orchestrate the file organization process."""
     while True: 
         scanFile = scanFiles()
         files = displayFiles(scanFile)
