@@ -2,6 +2,7 @@ from pathlib import Path
 import sys
 from collections import defaultdict
 import shutil
+from datetime import datetime
 
 DOWNLOADS = Path.home() / "Downloads"
 documents = Path.home() / "Documents"
@@ -69,6 +70,20 @@ filesToOrganize = []
 CREATE_ANS = ("y", "n")
 DENIED_CHARS = ('"', '/', '\\', ':', '*', '?', '<', '>', '|')
 
+def dateFormat(timestamp):
+    """Takes the date of each file formats and returns it in a human-readable format."""
+    getDate = datetime.fromtimestamp(timestamp)
+    formattedDate = getDate.strftime("%Y-%m-%d %H:%M:%S")
+    return formattedDate
+
+def sizeFormat(size):
+    """Format the size in bytes to a human-readable format."""
+    for unit in ['B', 'KB', 'MB', 'GB', 'TB']:
+        if size < 1024:
+            return f"{size:.1f} {unit}"
+        size /= 1024
+    return f"{size:.1f} PB"
+
 def askYesNo(question):
     """Ask a yes/no question and return the answer."""
     while True:
@@ -101,6 +116,8 @@ def displayFiles(groups):
             print(f"    {num}) {file.name}")
             flat.append(file)
             num += 1
+            fileStat = file.stat()
+            fileDate = dateFormat(fileStat.st_mtime)
         print()
     return flat
 
@@ -316,4 +333,7 @@ def main():
         
 
 if __name__ == "__main__":
-    main()
+    # main()
+    scanFiles()
+    displayFiles(scanFiles())
+    print(sizeFormat(size=1500000))
