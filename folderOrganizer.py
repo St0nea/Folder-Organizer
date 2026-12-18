@@ -169,8 +169,7 @@ def chooseFile(files):
                 else:
                     valid = False
         if parts and valid and multipleFiles:
-            return [files[i - 1] for i in multipleFiles]
-        
+            return [files[i - 1] for i in multipleFiles]    
 
 #FOLDER
 def scanFolderType():
