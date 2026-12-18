@@ -8,6 +8,7 @@ Built in Python as a learning project.
 
 - **Grouped file list:** files in Downloads are shown under headings by type (images, documents, spreadsheets, archives, audio, video, installers and more), with one running number across all groups.
 - **Flexible selection:** pick single files, several at once, ranges, or everything.
+- **File details:** each file shows its size and last-modified date, and each group is sorted by name, date or size.
 - **Destination browser:** shows Documents, Pictures, Videos and Music together with their subfolders. Windows' old "My Music / My Pictures / My Videos" shortcuts are hidden.
 - **Create a folder while you sort:** make a new folder inside any listed folder and move the files straight into it.
 - **Safe moves:**
@@ -90,13 +91,13 @@ The settings are at the top of the script:
 
 - **`FILE_TYPE`** maps file extensions to group names. To recognize a new type, add an entry such as `".iso": "Archives"`. Extensions must be lowercase and include the dot. Files with extensions that aren't listed are ignored.
 - **`FOLDER_TYPE`** lists the root folders shown as destinations. Add an entry to include another folder, for example your Desktop.
+- **`SORT_BY`** sets the order of the files inside each group: `"name"`, `"date"` or `"size"`. Any other value falls back to name.
 
 ## Roadmap
 
 Ideas planned for future versions:
 
-- y/n helper function and docstrings
-- file sizes or dates in the list, and sort options
+- newest/largest first when sorting by date or size (reverse order)
 - select a whole group at once (e.g. all PDFs)
 - rename duplicates instead of skipping them
 - dry run mode, a log of all moves, and undo
