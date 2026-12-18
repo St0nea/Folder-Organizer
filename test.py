@@ -69,6 +69,7 @@ filesToOrganize = []
 
 CREATE_ANS = ("y", "n")
 DENIED_CHARS = ('"', '/', '\\', ':', '*', '?', '<', '>', '|')
+SORT_BY = ("name", "date", "size")
 
 def dateFormat(timestamp):
     """Takes the date of each file formats and returns it in a human-readable format."""
@@ -102,7 +103,18 @@ def scanFiles():
     for file in DOWNLOADS.iterdir():
         if file.is_file() and file.suffix.lower() in fileType:
             groups[fileType[file.suffix.lower()]].append(file)
-    
+            print(groups)
+            # print(sorted("This is a test string from Andrew".split(), key=str.casefold))
+    if SORT_BY == "name":
+        sortKey = lambda f: f.name.casefold()
+    elif SORT_BY == "date":
+        sortKey = lambda f: f.stat().st_mtime
+    elif SORT_BY == "size":
+        sortKey = lambda f: f.stat().st_size
+    else:
+        sortKey = lambda f: f.name.casefold()
+    for heading, files in groups.items():
+        groups[heading] = sorted(files, key=sortKey)
     return groups
 
 def displayFiles(groups):
@@ -338,3 +350,4 @@ if __name__ == "__main__":
     # scanFiles()
     # displayFiles(scanFiles())
     # print(sizeFormat(size=1500000))
+    # scanFiles()
