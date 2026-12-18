@@ -113,11 +113,12 @@ def displayFiles(groups):
     for group, files in groups.items():
         print(f"{group.upper()}:")
         for file in files:
-            print(f"    {num}) {file.name}")
-            flat.append(file)
-            num += 1
             fileStat = file.stat()
             fileDate = dateFormat(fileStat.st_mtime)
+            fileSize = sizeFormat(fileStat.st_size)
+            print(f"    {num}) {file.name}  {fileDate}  {fileSize}")
+            flat.append(file)
+            num += 1
         print()
     return flat
 
@@ -333,7 +334,7 @@ def main():
         
 
 if __name__ == "__main__":
-    # main()
-    scanFiles()
-    displayFiles(scanFiles())
-    print(sizeFormat(size=1500000))
+    main()
+    # scanFiles()
+    # displayFiles(scanFiles())
+    # print(sizeFormat(size=1500000))
